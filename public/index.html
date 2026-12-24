@@ -1,0 +1,282 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><title>Kritzelblitz</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#007a33">
+<meta name="description" content="Begriff hören, in Sekunden kritzeln, danach die eigenen Bilder wiedererkennen. Allein oder mit Freunden.">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<style>
+@font-face{font-family:"Lilita One";src:url(lilita.woff2);font-display:swap}
+@font-face{font-family:Nunito;font-weight:600;src:url(nunito600.woff2);font-display:swap}
+@font-face{font-family:Nunito;font-weight:800;src:url(nunito800.woff2);font-display:swap}
+[hidden]{display:none!important}:root{padding-top:env(safe-area-inset-top,0px);background:#007a33}body{margin:0}
+:root{color-scheme:light;--g:#007a33;--y:#ffdf00;--ink:#002776;--red:#d3222a;--paper:#fffef8;--ok:#007a33}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{background:var(--g);color:#fff;font:600 17px/1.45 Nunito,system-ui,sans-serif;overflow-x:clip}
+main{max-width:620px;margin:auto;padding-block:18px 28px;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+h1,h2,.big{font-family:"Lilita One",Nunito,sans-serif;font-weight:400;line-height:1.05;margin:0}
+h1{font-size:clamp(44px,13vw,64px)}h2{font-size:34px}
+p{margin:8px 0 16px}
+button{font:800 18px Nunito,sans-serif;min-height:48px;padding:10px 18px;border-radius:14px;border:3px solid var(--ink);background:var(--paper);color:var(--ink);cursor:pointer;touch-action:manipulation}
+button.go{background:var(--y);box-shadow:0 5px 0 var(--ink)}
+button.go:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
+button:disabled{opacity:.35}
+:focus-visible{outline:4px solid #7db4ff;outline-offset:2px}
+.hero{display:block;width:100%;max-height:42vh;margin:4px 0 8px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.row>.grow{flex:1}
+.wide{width:100%;font-size:22px;min-height:60px}
+.set{background:var(--paper);color:var(--ink);border:3px solid var(--ink);border-radius:18px;padding:6px 16px;margin-top:22px}
+.set label{display:block;padding:10px 0}.set label span{display:flex;justify-content:space-between;gap:12px}
+.set output{font-weight:800;white-space:nowrap}
+input[type=range]{width:100%;height:34px;accent-color:var(--g);margin:0}
+.set .chk{display:flex;align-items:center;justify-content:space-between;min-height:48px}
+input[type=checkbox]{width:28px;height:28px;accent-color:var(--g);flex:none}
+#draw{position:fixed;inset:0;background:var(--g);display:flex;flex-direction:column;gap:10px;padding:max(12px,env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) max(12px,env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px));user-select:none;-webkit-user-select:none}
+#word{font-size:clamp(34px,11vw,54px);text-align:center;min-height:1.1em;overflow-wrap:anywhere}
+.time{height:16px;border:3px solid var(--ink);border-radius:10px;background:var(--paper);overflow:hidden}
+#bar{height:100%;background:var(--y);transform-origin:left}
+.stage{flex:1;container-type:size;display:grid;place-items:center}
+#pad{width:min(100cqw,80cqh);aspect-ratio:4/5;background:var(--paper);border:3px solid var(--ink);border-radius:14px;touch-action:none;cursor:crosshair}
+#count{position:absolute;inset:0;display:grid;place-items:center;font-size:150px;color:var(--ink);pointer-events:none}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:8px;margin:12px 0}
+.grid button{padding:0;min-height:0;position:relative;overflow:hidden;border-width:2px;border-radius:10px;font-size:14px}
+.grid svg,.track svg{display:block;width:100%;aspect-ratio:4/5}
+.grid b{position:absolute;left:5px;top:2px;font-size:15px}
+.grid i{display:block;font-style:normal;font-size:13px;letter-spacing:-.02em;padding:3px 1px;color:#fff;background:var(--ink);overflow-wrap:anywhere;line-height:1.2}
+.grid .ok i{background:var(--ok)}.grid .no i{background:var(--red)}
+.grid .hit{outline:6px solid var(--y);outline-offset:0}
+.track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;border:3px solid var(--ink);border-radius:14px;background:var(--paper);margin:12px 0 8px;scrollbar-width:none}
+.track div{flex:0 0 100%;scroll-snap-align:center}
+.track svg{height:min(46vh,125vw);aspect-ratio:auto}
+#cap{text-align:center;font-weight:800;flex:1}
+form{display:flex;gap:8px;flex-wrap:wrap}
+#ans{flex:1 1 180px;font:800 20px Nunito,sans-serif;min-height:54px;border:3px solid var(--ink);border-radius:14px;padding:8px 14px;background:var(--paper);color:var(--ink)}
+#fb{background:var(--paper);color:var(--ink);border:3px solid var(--ink);border-radius:16px;padding:14px 16px}
+#fb p{margin:4px 0 12px}
+.score{font-size:92px;color:var(--y)}h1{color:var(--y)}
+.wave{height:54px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='54'%3E%3Cpath d='M0 14C30-8 40-8 60 14S90 36 120 14V32C90 54 80 54 60 32S30 10 0 32Z' fill='%23111'/%3E%3C/svg%3E") repeat-x;margin-top:26px}
+.txt{font:800 18px Nunito,sans-serif;width:100%;min-height:52px;border:3px solid var(--ink);border-radius:14px;padding:8px 14px;background:var(--paper);color:var(--ink)}
+#link{overflow-wrap:anywhere;user-select:all;-webkit-user-select:all;font-size:15px;margin:10px 0}
+#list button{display:flex;width:100%;gap:10px;margin-top:8px;text-align:left}#list button b{margin-left:auto;white-space:nowrap}#list .me{background:var(--y)}
+#board{margin-top:20px}
+</style></head><body>
+
+<main id="home">
+  <h1>Kritzelblitz</h1>
+  <svg class="hero" viewBox="0 0 400 270" role="img" aria-label="Ein Tukan mit Bleistift vor dem Zuckerhut">
+    <path d="M200 4 396 135 200 266 4 135Z" fill="#ffdf00"/>
+    <clipPath id="k"><circle cx="200" cy="135" r="98"/></clipPath>
+    <g clip-path="url(#k)">
+      <path d="M100 30H300V240H100Z" fill="#1d58c4"/><circle cx="150" cy="92" r="24" fill="#fff3a0"/>
+      <path d="M96 190q30-40 62-22q14-84 44-84q34 0 44 84q30-16 58 22z" fill="#0b3a92"/>
+      <path d="M202 84q34 0 44 84q-14 4-24 18q-2-70-20-102z" fill="#082a6e"/>
+      <path d="M96 186H304V240H96Z" fill="#3f8ff0"/><path d="M96 200q26-12 52 0t52 0 52 0 52 0V240H96Z" fill="#fff"/><path d="M96 213q26-12 52 0t52 0 52 0 52 0V240H96Z" fill="#111"/>
+    </g>
+    <g fill="#00a34a"><path d="M20 262q0-62 52-84q-10 24-18 34q22-14 42-10q-16 10-24 22q20-4 32 6q-40 4-60 32z"/></g>
+    <path d="M250 262q70 8 146-6v14H250z" fill="#6b4323"/>
+    <path d="M300 256q-34-46-14-104q14-40 54-40q38 0 40 42q2 62-32 104l-14 12z" fill="#15151d"/>
+    <path d="M296 160q0-36 38-40q26 0 28 26q0 30-30 34q-28 2-36-20z" fill="#fff"/>
+    <path d="M318 128q-70-34-132 8q-14 12-6 30q8-14 34-14q54 2 100 6z" fill="#ff8a00"/><path d="M180 166q8-14 34-14q54 2 100 6l-2-12q-60-10-104-6q-26 4-28 26z" fill="#e05a00"/><path d="M196 130q-24 12-16 36q4-8 12-11z" fill="#15151d"/>
+    <circle cx="334" cy="139" r="11" fill="#3f8ff0"/><circle cx="334" cy="139" r="6" fill="#15151d"/><circle cx="332" cy="137" r="2" fill="#fff"/>
+    <g transform="translate(150 226) rotate(-58)"><path d="M0 0 22-9V9Z" fill="#f3cf9b"/><path d="M0 0 8-3.4V3.4Z" fill="#002776"/><path d="M22-9H104V9H22Z" fill="#d3222a"/><path d="M22 2H104V9H22Z" fill="#9d1219"/><path d="M104-9h16V9h-16Z" fill="#fff"/></g>
+  </svg>
+  <p>Hör den Begriff, mal ihn blitzschnell. Danach musst du deine eigenen Kritzeleien wiedererkennen.</p>
+  <button class="go wide" id="start">Allein spielen</button>
+  <button class="wide" id="mit" style="margin-top:12px">Mit Freunden spielen</button>
+  <section class="set" aria-label="Einstellungen">
+    <label for="sek"><span>Malzeit pro Begriff <output id="sekO"></output></span><input type="range" id="sek" min="1" max="15" step="0.5"></label>
+    <label for="anz"><span>Anzahl Begriffe <output id="anzO"></output></span><input type="range" id="anz" min="3" max="40"></label>
+    <label for="fra"><span>Fragen danach <output id="fraO"></output></span><input type="range" id="fra" min="1" max="40"></label>
+    <label class="chk" for="ton">Begriff laut ansagen<input type="checkbox" id="ton"></label>
+    <label class="chk" for="txt">Begriff auch anzeigen<input type="checkbox" id="txt"></label>
+    <div class="row" style="padding:6px 0 12px"><button id="test">Stimme testen</button><span id="testO" class="grow" role="status"></span></div>
+  </section>
+  <form id="join" style="margin-top:18px"><input class="txt" style="flex:1 1 170px;width:auto" id="code" placeholder="Code oder Link" aria-label="Code oder Link einer Runde" autocomplete="off"><button>Mitspielen</button></form>
+  <p id="joinO" role="status"></p>
+  <div class="wave"></div>
+</main>
+
+<main id="lobby" hidden>
+  <h1 id="lobT"></h1>
+  <p id="lobP"></p>
+  <label for="name">Dein Name</label><input class="txt" id="name" maxlength="20" autocomplete="off">
+  <section class="set" style="padding-block:14px"><b>Freunde einladen</b><div id="link"></div><button id="teil" class="go" style="margin-right:6px">Teilen</button><button id="copy">Link kopieren</button> <span id="copyO" role="status"></span></section>
+  <p style="margin-top:18px">Alle bekommen dieselben Wörter. Zählt gemeinsam runter und startet gleichzeitig!</p>
+  <button class="go wide" id="lobGo">Los geht’s</button>
+  <button id="lobX" style="width:100%;margin-top:12px">Zurück</button>
+</main>
+
+<div id="draw" hidden>
+  <div class="row"><b id="num" class="grow"></b><button id="stop">Abbrechen</button></div>
+  <div id="word" class="big" aria-live="off"></div>
+  <div class="time"><div id="bar"></div></div>
+  <div class="stage"><canvas id="pad" aria-label="Zeichenfläche"></canvas></div>
+  <div id="count" class="big" hidden></div>
+</div>
+
+<main id="play" hidden>
+  <div id="quizTop"><div class="row"><b id="prog" class="grow"></b><b id="pts"></b></div><h2 id="ask"></h2></div>
+  <div id="resTop"><div class="big score" id="score"></div><p id="resTxt"></p>
+    <div class="row"><button class="go grow" id="again">Nochmal</button><button id="toHome">Startseite</button></div>
+    <section id="board" class="set" style="padding-bottom:14px" hidden><h2 style="font-size:26px;margin-top:6px">Rangliste</h2><div id="list"></div><p id="boardO" role="status"></p><button id="copyR">Ergebnis kopieren</button> <span id="copyRO" role="status"></span></section>
+    <p id="whose" style="margin-bottom:0;font-weight:800"></p></div>
+  <div id="grid" class="grid" lang="de" style="hyphens:auto"></div>
+  <div id="view" hidden>
+    <div class="track" id="track" tabindex="0" aria-label="Zeichnungen"></div>
+    <div class="row"><button id="prev" aria-label="Vorige Zeichnung">Zurück</button><span id="cap"></span><button id="next" aria-label="Nächste Zeichnung">Vor</button></div>
+    <button id="toGrid" style="width:100%;margin:10px 0">Alle Bilder im Raster</button>
+  </div>
+  <form id="form"><input id="ans" placeholder="Welches Wort war das?" aria-label="Deine Antwort" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done"><button class="go">Prüfen</button><button type="button" id="pass">Weiß nicht</button></form>
+  <div id="fb" role="status" hidden><div class="big" id="fbT" style="font-size:30px"></div><p id="fbP"></p><div class="row"><button class="go grow" id="cont">Weiter</button><button id="still">Zählt trotzdem</button></div></div>
+</main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const WORDS=`Haus|Gebäude;Baum;Sonne;Mond;Stern;Wolke;Regenbogen;Blitz|Gewitter;Schneemann;Regenschirm|Schirm;Blume;Kaktus;Pilz|Schwammerl;Apfel;Banane;Birne;Kirsche|Kirschen;Erdbeere;Ananas;Karotte|Möhre;Mais;Brezel|Breze;Pizza;Burger|Hamburger;Eis|Eistüte;Torte|Kuchen;Käse;Spiegelei|Ei;Würstel|Wurst|Würstchen;Brot;Lolli|Lutscher;Tasse|Kaffee;Weinglas|Wein;Flasche;Topf;Pfanne;Gabel;Löffel;Messer;Katze;Hund;Maus;Hase|Kaninchen;Fisch;Hai;Wal;Krake|Oktopus|Tintenfisch;Krabbe|Krebs;Schildkröte;Schlange;Schnecke;Spinne;Biene|Wespe;Schmetterling;Marienkäfer|Käfer;Vogel;Ente;Eule;Pinguin;Flamingo;Huhn|Henne;Schwein;Kuh;Schaf;Pferd;Elefant;Giraffe;Löwe;Affe;Bär;Igel;Fledermaus;Dinosaurier|Dino;Drache;Einhorn;Geist|Gespenst;Roboter;Alien|Außerirdischer;Hexe;Pirat;König;Krone;Engel;Auto;Bus;Lastwagen|LKW;Traktor;Fahrrad|Rad;Motorrad;Zug|Eisenbahn;Straßenbahn|Bim|Tram;Flugzeug;Hubschrauber|Helikopter;Rakete;Ufo;Schiff;Segelboot|Boot;Anker;Ballon|Luftballon;Ampel;Brücke;Leuchtturm|Turm;Burg|Schloss;Zelt;Kirche;Windmühle;Riesenrad;Berg|Berge;Vulkan;Insel;Palme;Welle|Wellen;Feuer|Flamme;Fenster;Tür;Treppe|Stiege;Leiter;Stuhl|Sessel;Tisch;Bett;Lampe;Kerze;Glühbirne|Birne;Uhr;Wecker;Schlüssel;Schloss|Vorhängeschloss;Brille;Hut;Haube|Mütze;Schuh;Socke|Socken;Hose;T-Shirt|Shirt|Leiberl;Kleid;Krawatte;Ring;Herz;Auge;Nase;Mund|Lippen;Ohr;Hand;Fuß;Zahn;Knochen;Totenkopf;Bart|Schnurrbart;Schere;Hammer;Säge;Schraube;Bleistift|Stift;Pinsel;Buch;Brief|Kuvert;Zahnbürste;Klopapier;Koffer;Rucksack;Geschenk;Christbaum|Weihnachtsbaum|Tannenbaum;Handy|Smartphone;Computer|PC;Fernseher|TV;Kamera;Kopfhörer;Controller|Gamepad;Batterie|Akku;Gitarre;Trommel;Trompete;Klavier;Note|Musiknote;Mikrofon;Fußball|Ball;Tennisschläger|Schläger;Ski|Schi;Pokal;Medaille;Zielscheibe;Würfel;Schwert;Bombe;Schatzkiste|Schatz;Diamant;Lupe;Magnet;Angel;Schaukel;Rutsche;Zaun;Briefkasten|Postkasten;Badewanne;Dusche;Toilette|Klo|WC;Besen;Mülleimer|Mistkübel`.split(';').map(w=>w.split('|')).filter((w,i,a)=>a.findIndex(x=>x[0]===w[0])===i);
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+const rng=s=>{let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619);return()=>{h=h+0x6D2B79F5|0;let t=Math.imul(h^h>>>15,1|h);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}};
+const mix=(a,R=Math.random)=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=R()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const cfg={sek:2,anz:20,fra:20,ton:true,txt:true,...load('kb-cfg',{})};
+let S={phase:'home',words:[],pics:[],qs:[],qi:0,res:{},open:null}, run=0, cur=0, G=null, other=null, players=[], unsub=null;
+const BASE=location.origin+'/';
+
+/* Einstellungen */
+const showCfg=()=>{
+  $('fra').max=cfg.anz;
+  for(const k of ['sek','anz','fra'])$(k).value=cfg[k];
+  for(const k of ['ton','txt'])$(k).checked=cfg[k];
+  $('sekO').value=String(cfg.sek).replace('.',',')+' s';$('anzO').value=cfg.anz;
+  $('fraO').value=cfg.fra>=cfg.anz?'alle '+cfg.anz:cfg.fra;save('kb-cfg',cfg)};
+for(const k of ['sek','fra'])$(k).oninput=e=>{cfg[k]=+e.target.value;showCfg()};
+$('anz').oninput=e=>{const all=cfg.fra>=cfg.anz;cfg.anz=+e.target.value;cfg.fra=all?cfg.anz:Math.min(cfg.fra,cfg.anz);showCfg()};
+$('ton').onchange=e=>{cfg.ton=e.target.checked;if(!cfg.ton)cfg.txt=true;showCfg()};
+$('txt').onchange=e=>{cfg.txt=e.target.checked;if(!cfg.txt)cfg.ton=true;showCfg()};
+
+/* Stimme: eine Audiodatei mit allen Wörtern, [Start, Dauer] je Wort */
+const CLIPS=/*CLIPS*/{"*":[0.0,2.007],"Haus":[2.207,0.58],"Baum":[2.987,0.499],"Sonne":[3.686,0.499],"Mond":[4.385,0.47],"Stern":[5.056,0.673],"Wolke":[5.929,0.671],"Regenbogen":[6.799,0.801],"Blitz":[7.8,0.499],"Schneemann":[8.5,0.708],"Regenschirm":[9.408,0.82],"Blume":[10.428,0.569],"Kaktus":[11.197,0.695],"Pilz":[12.092,0.692],"Apfel":[12.984,0.645],"Banane":[13.829,0.645],"Birne":[14.674,0.525],"Kirsche":[15.399,0.638],"Erdbeere":[16.237,0.778],"Ananas":[17.215,0.846],"Karotte":[18.261,0.541],"Mais":[19.002,0.58],"Brezel":[19.782,0.715],"Pizza":[20.697,0.596],"Burger":[21.493,0.631],"Eis":[22.324,0.514],"Torte":[23.037,0.51],"Käse":[23.747,0.603],"Spiegelei":[24.55,0.863],"Würstel":[25.613,0.697],"Brot":[26.51,0.577],"Lolli":[27.287,0.744],"Tasse":[28.231,0.476],"Weinglas":[28.907,0.757],"Flasche":[29.863,0.685],"Topf":[30.748,0.499],"Pfanne":[31.448,0.623],"Gabel":[32.271,0.548],"Löffel":[33.018,0.642],"Messer":[33.86,0.568],"Katze":[34.628,0.58],"Hund":[35.409,0.503],"Maus":[36.112,0.608],"Hase":[36.921,0.635],"Fisch":[37.755,0.492],"Hai":[38.447,0.499],"Wal":[39.146,0.642],"Krake":[39.989,0.658],"Krabbe":[40.847,0.493],"Schildkröte":[41.539,0.833],"Schlange":[42.573,0.64],"Schnecke":[43.412,0.618],"Spinne":[44.231,0.649],"Biene":[45.08,0.637],"Schmetterling":[45.917,0.753],"Marienkäfer":[46.87,1.105],"Vogel":[48.175,0.629],"Ente":[49.003,0.595],"Eule":[49.798,0.511],"Pinguin":[50.509,0.639],"Flamingo":[51.347,0.615],"Huhn":[52.162,0.586],"Schwein":[52.949,0.627],"Kuh":[53.776,0.456],"Schaf":[54.431,0.53],"Pferd":[55.162,0.585],"Elefant":[55.947,0.71],"Giraffe":[56.857,0.705],"Löwe":[57.762,0.583],"Affe":[58.545,0.507],"Bär":[59.252,0.511],"Igel":[59.963,0.586],"Fledermaus":[60.749,0.97],"Dinosaurier":[61.919,0.947],"Drache":[63.066,0.555],"Einhorn":[63.821,0.604],"Geist":[64.625,0.58],"Roboter":[65.405,0.759],"Alien":[66.364,0.58],"Hexe":[67.145,0.605],"Pirat":[67.95,0.528],"König":[68.679,0.649],"Krone":[69.528,0.476],"Engel":[70.204,0.568],"Auto":[70.971,0.626],"Bus":[71.797,0.441],"Lastwagen":[72.438,0.826],"Traktor":[73.464,0.759],"Fahrrad":[74.424,0.772],"Motorrad":[75.395,0.777],"Zug":[76.372,0.418],"Straßenbahn":[76.99,0.887],"Flugzeug":[78.077,0.748],"Hubschrauber":[79.025,0.883],"Rakete":[80.108,0.608],"Ufo":[80.916,0.631],"Schiff":[81.747,0.697],"Segelboot":[82.644,0.708],"Anker":[83.552,0.522],"Ballon":[84.274,0.645],"Ampel":[85.119,0.626],"Brücke":[85.945,0.647],"Leuchtturm":[86.792,0.824],"Burg":[87.816,0.488],"Zelt":[88.505,0.63],"Kirche":[89.335,0.685],"Windmühle":[90.22,0.796],"Riesenrad":[91.215,0.954],"Berg":[92.37,0.544],"Vulkan":[93.113,0.755],"Insel":[94.068,0.615],"Palme":[94.883,0.64],"Welle":[95.723,0.511],"Feuer":[96.434,0.668],"Fenster":[97.301,0.697],"Tür":[98.198,0.548],"Treppe":[98.946,0.65],"Leiter":[99.797,0.668],"Stuhl":[100.665,0.715],"Tisch":[101.579,0.582],"Bett":[102.361,0.348],"Lampe":[102.91,0.639],"Kerze":[103.748,0.642],"Glühbirne":[104.59,0.715],"Uhr":[105.505,0.569],"Wecker":[106.274,0.546],"Schlüssel":[107.02,0.639],"Schloss":[107.858,0.498],"Brille":[108.556,0.618],"Hut":[109.374,0.512],"Haube":[110.086,0.648],"Schuh":[110.934,0.604],"Socke":[111.738,0.557],"Hose":[112.495,0.678],"T-Shirt":[113.373,0.755],"Kleid":[114.328,0.584],"Krawatte":[115.112,0.696],"Ring":[116.008,0.448],"Herz":[116.656,0.656],"Auge":[117.512,0.524],"Nase":[118.236,0.562],"Mund":[118.998,0.43],"Ohr":[119.628,0.423],"Hand":[120.25,0.525],"Fuß":[120.975,0.593],"Zahn":[121.768,0.69],"Knochen":[122.659,0.583],"Totenkopf":[123.442,0.845],"Bart":[124.487,0.537],"Schere":[125.225,0.571],"Hammer":[125.996,0.595],"Säge":[126.79,0.721],"Schraube":[127.711,0.759],"Bleistift":[128.67,0.762],"Pinsel":[129.632,0.58],"Buch":[130.412,0.441],"Brief":[131.054,0.622],"Zahnbürste":[131.875,1.007],"Klopapier":[133.082,0.84],"Koffer":[134.121,0.641],"Rucksack":[134.963,0.592],"Geschenk":[135.755,0.655],"Christbaum":[136.61,0.81],"Handy":[137.62,0.652],"Computer":[138.473,0.731],"Fernseher":[139.403,0.755],"Kamera":[140.358,0.532],"Kopfhörer":[141.09,0.909],"Controller":[142.198,0.663],"Batterie":[143.061,0.684],"Gitarre":[143.945,0.685],"Trommel":[144.83,0.654],"Trompete":[145.684,0.615],"Klavier":[146.499,0.685],"Note":[147.384,0.668],"Mikrofon":[148.252,0.788],"Fußball":[149.24,0.71],"Tennisschläger":[150.151,0.945],"Ski":[151.296,0.557],"Pokal":[152.053,0.628],"Medaille":[152.881,0.829],"Zielscheibe":[153.91,0.927],"Würfel":[155.036,0.699],"Schwert":[155.935,0.584],"Bombe":[156.719,0.557],"Schatzkiste":[157.476,0.806],"Diamant":[158.482,0.655],"Lupe":[159.337,0.627],"Magnet":[160.164,0.667],"Angel":[161.031,0.608],"Schaukel":[161.84,0.557],"Rutsche":[162.597,0.536],"Zaun":[163.333,0.66],"Briefkasten":[164.193,0.94],"Badewanne":[165.333,0.883],"Dusche":[166.416,0.601],"Toilette":[167.217,0.764],"Besen":[168.182,0.573],"Mülleimer":[168.954,0.666]};
+const file=fetch('/stimme.mp3').then(r=>r.ok?r.arrayBuffer():null).catch(()=>null);let ac,buf,src,ready;
+const wake=()=>{try{ac??=new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch{}
+  return ready??=file.then(b=>b&&ac?ac.decodeAudioData(b):null).then(b=>buf=b).catch(()=>null)};
+const hush=()=>{try{src?.stop()}catch{}src=null};
+const say=(t,done=()=>{})=>{hush();const c=CLIPS[t];if(!buf||!c||ac.state!=='running')return done(false);
+  let d=0;const fin=()=>{if(!d){d=1;done(true)}};src=ac.createBufferSource();src.buffer=buf;src.connect(ac.destination);src.onended=fin;src.start(0,c[0],c[1]);setTimeout(fin,c[1]*1000+400)};
+$('test').onclick=async()=>{$('testO').textContent='Lädt …';await wake();say('Schneemann',ok=>$('testO').textContent=ok?'Stimme läuft.':'Ton geht hier nicht. Begriffe werden angezeigt.')};
+
+/* Malen */
+const pad=$('pad'),cx=pad.getContext('2d');let line=null;
+const fit=()=>{const r=pad.getBoundingClientRect(),q=devicePixelRatio||1;if(!r.width)return;pad.width=r.width*q;pad.height=r.height*q;paint()};
+const seg=(a,b)=>{const k=pad.width/100;cx.lineWidth=1.8*k;cx.lineCap='round';cx.strokeStyle='#002776';cx.beginPath();cx.moveTo(a[0]*k,a[1]*k);cx.lineTo(b[0]*k,b[1]*k);cx.stroke()};
+const paint=()=>{cx.clearRect(0,0,pad.width,pad.height);for(const l of S.pics[cur]||[])l.forEach((p,i)=>seg(l[Math.max(0,i-1)],p))};
+const at=e=>{const r=pad.getBoundingClientRect(),f=v=>Math.round(v*10)/10;return[f((e.clientX-r.left)/r.width*100),f((e.clientY-r.top)/r.width*100)]};
+pad.onpointerdown=e=>{if(S.phase!=='draw'||!S.pics[cur]||line)return;e.preventDefault();try{pad.setPointerCapture(e.pointerId)}catch{}line=[at(e)];line.id=e.pointerId;S.pics[cur].push(line);seg(line[0],line[0])};
+pad.onpointermove=e=>{if(!line||line.id!==e.pointerId)return;const m=e.getCoalescedEvents?.()||[];for(const c of m.length?m:[e]){const p=at(c);seg(line.at(-1),p);line.push(p)}};
+pad.onpointerup=pad.onpointercancel=e=>{if(line?.id===e.pointerId)line=null};
+const ro=new ResizeObserver(fit);ro.observe(pad);
+
+const start=async()=>{
+  const me=++run,used=load('kb-used',[]);let words,g=G||cfg;leave();
+  if(G)words=mix(WORDS,rng(G.code+G.round)).slice(0,G.anz);
+  else{let pool=mix(WORDS.filter(w=>!used.includes(w[0])));
+    if(pool.length<cfg.anz)pool=[...pool,...mix(WORDS.filter(w=>used.includes(w[0])))];
+    words=pool.slice(0,cfg.anz);save('kb-used',[...used,...words.map(w=>w[0])].slice(-100))}
+  S={phase:'draw',words,pics:[],qs:[],qi:0,res:{},open:null,sek:g.sek,fra:g.fra};
+  cur=0;line=null;show();
+  $('word').textContent='';$('num').textContent=words.length+' Begriffe';$('bar').style.transform='';$('count').hidden=false;$('count').textContent='';
+  if(cfg.ton){await Promise.race([wake(),new Promise(r=>setTimeout(r,4000))]);if(me!==run)return;say('*')}
+  let c=3;const tick=()=>{if(me!==run)return;if(!c){$('count').hidden=true;return turn(0,me)}$('count').textContent=c--;setTimeout(tick,700)};tick()};
+const turn=(i,me)=>{
+  if(i>=S.words.length)return quiz();
+  cur=i;line=null;S.pics[i]=[];fit();
+  const w=S.words[i][0],ton=cfg.ton;
+  $('num').textContent=`Begriff ${i+1} von ${S.words.length}`;$('word').textContent=cfg.txt||!ton?w:'Hör zu!';$('bar').style.transform='';
+  const go=()=>{if(me!==run)return;let left=S.sek*1000,t0=performance.now();
+    const f=t=>{if(me!==run)return;left-=Math.min(100,Math.max(0,t-t0));t0=t;$('bar').style.transform=`scaleX(${Math.max(0,left/S.sek/1000)})`;left>0?requestAnimationFrame(f):turn(i+1,me)};requestAnimationFrame(f)};
+  if(ton)say(w,ok=>{if(me!==run)return;if(!ok)$('word').textContent=w;go()});else go()};
+const quiz=()=>{run++;S.phase='quiz';S.qs=mix(S.words.keys(),G?rng(G.code+G.round+'?'):Math.random).slice(0,S.fra);S.qi=0;S.open=null;show();scrollTo(0,0)};
+
+/* Fragen und Ergebnis */
+const svg=p=>`<svg viewBox="0 0 100 125" fill="none" stroke="#002776" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${(p||[]).map(l=>`<path d="M${l.map(q=>q.join(' ')).join('L')}${l.length<2?'h.01':''}"/>`).join('')}</svg>`;
+const pics=()=>other?.pics||S.pics, res=()=>other?.res||S.res;
+const known=i=>S.phase==='end'||i in S.res;
+const hits=()=>Object.values(S.res).filter(Boolean).length;
+const target=()=>S.phase==='quiz'?S.qs[S.qi]:-1;
+const show=()=>{
+  $('home').hidden=S.phase!=='home';$('lobby').hidden=S.phase!=='lobby';$('draw').hidden=S.phase!=='draw';
+  const q=S.phase==='quiz',e=S.phase==='end';$('play').hidden=!q&&!e;if(!q&&!e)return;
+  $('quizTop').hidden=!q;$('resTop').hidden=!e;const t=target(),done=q&&t in S.res;
+  if(q){$('prog').textContent=`Frage ${S.qi+1} von ${S.qs.length}`;$('pts').textContent=hits()+' richtig';$('ask').textContent=`Was war das ${t+1}. Wort?`}
+  else{const h=hits(),n=S.qs.length;$('score').textContent=`${h}/${n}`;$('resTxt').textContent=h===n?'Alles erkannt. Deine Kritzeleien sind lesbar!':h>=n/2?'Mehr als die Hälfte erkannt. Tipp ein Bild an, um es groß zu sehen.':'Das war wohl moderne Kunst. Tipp ein Bild an, um es groß zu sehen.';if(h*2===n)$('resTxt').textContent='Genau die Hälfte erkannt. Tipp ein Bild an, um es groß zu sehen.'}
+  const big=S.open!==null;$('grid').hidden=big;$('view').hidden=!big;
+  $('board').hidden=!e||!G;$('again').textContent=G?'Nächste Runde':'Nochmal';$('whose').textContent=other?'Bilder von '+other.name:G&&e?'Deine Bilder':'';
+  $('grid').innerHTML=pics().map((p,i)=>`<button data-i="${i}" aria-label="Bild ${i+1} groß ansehen" class="${i===t?'hit':''} ${i in res()?res()[i]?'ok':'no':''}">${svg(p)}<b>${i+1}</b>${known(i)?`<i>${S.words[i][0]}</i>`:''}</button>`).join('');
+  $('form').hidden=!q||done;$('fb').hidden=!done;
+  if(done){const ok=S.res[t];$('fbT').textContent=ok?'Richtig!':'Falsch!';$('fbT').style.color=ok?'var(--ok)':'var(--red)';$('fbP').textContent=`Das ${t+1}. Wort war „${S.words[t][0]}“.`;$('still').hidden=ok||!$('ans').value.trim();$('cont').textContent=S.qi+1<S.qs.length?'Nächste Frage':'Zum Ergebnis'}
+  if(big)cap()};
+const cap=()=>{const i=S.open;$('cap').textContent=`Bild ${i+1}`+(known(i)?`: ${S.words[i][0]}`:'');$('prev').disabled=!i;$('next').disabled=i===pics().length-1};
+const jump=(i,b='instant')=>$('track').scrollTo({left:i*$('track').clientWidth,behavior:b});
+const open=i=>{S.open=i;$('track').innerHTML=pics().map(p=>`<div>${svg(p)}</div>`).join('');show();jump(i)};
+const step=d=>{const i=S.open+d;if(i<0||i>=pics().length)return;S.open=i;cap();jump(i)};
+$('grid').onclick=e=>{const b=e.target.closest('button');if(b)open(+b.dataset.i)};
+$('track').onscroll=()=>{const w=$('track').clientWidth;if(S.open===null||!w)return;const i=Math.round($('track').scrollLeft/w);if(i!==S.open&&pics()[i]){S.open=i;cap()}};
+$('track').onkeydown=e=>{const d={ArrowLeft:-1,ArrowRight:1}[e.key];if(d){e.preventDefault();step(d)}};
+$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);$('toGrid').onclick=()=>{S.open=null;show()};
+const norm=s=>s.toLowerCase().trim().replace(/^(der|die|das|ein|eine|einen)\s+/,'').replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss').replace(/[^a-z0-9]/g,'');
+const dist=(a,b)=>{let r=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){let p=r[0];r[0]=i;for(let j=1;j<=b.length;j++){const o=r[j];r[j]=Math.min(o+1,r[j-1]+1,p+(a[i-1]!==b[j-1]));p=o}}return r[b.length]};
+const allW=new Set(WORDS.flat().map(norm));
+const right=(s,w)=>{s=norm(s);return!!s&&w.some(x=>{x=norm(x);return s===x||(x.length>4&&!allW.has(s)&&dist(s,x)<2)})};
+const answer=s=>{const t=target();if(t in S.res)return;S.res[t]=right(s,S.words[t]);$('ans').blur();show();$('fb').scrollIntoView({block:'nearest'})};
+$('form').onsubmit=e=>{e.preventDefault();const s=$('ans').value;s.trim()?answer(s):$('ans').focus()};
+$('pass').onclick=()=>{$('ans').value='';answer('')};
+$('still').onclick=()=>{S.res[target()]=true;show()};
+$('cont').onclick=()=>{S.qi++;S.open=null;$('ans').value='';if(S.qi>=S.qs.length){S.phase='end';if(G)finish()}show();scrollTo(0,0)};
+const home=()=>{run++;hush();leave();G=null;S.phase='home';show();scrollTo(0,0)};
+
+/* Mit Freunden: Die Runde steckt komplett im Link */
+const token=()=>[G.code,G.sek*10,G.anz,G.fra].join('-');
+const url=()=>BASE+'#spiel-'+token();
+const lobby=g=>{G=g;S.phase='lobby';$('lobT').textContent='Runde '+G.code;
+  $('lobP').textContent=`${G.anz} Begriffe, ${String(G.sek).replace('.',',')} s Malzeit, ${G.fra>=G.anz?'alle':G.fra} Fragen.`;
+  $('link').textContent=url();$('copyO').textContent='';$('name').value=cfg.name||'';show();scrollTo(0,0)};
+const join=s=>{const m=/([A-Z]{4})-(\d{1,3})-(\d{1,2})-(\d{1,2})/i.exec(s||'');if(!m)return false;
+  const lim=(v,a,b)=>Math.min(b,Math.max(a,+v)),anz=lim(m[3],3,40);
+  lobby({code:m[1].toUpperCase(),sek:lim(m[2],10,150)/10,anz,fra:lim(m[4],1,anz),round:1});return true};
+$('mit').onclick=()=>lobby({code:[...Array(4)].map(()=>'BCDFGHJKLMNPRSTVWXZ'[Math.random()*19|0]).join(''),sek:cfg.sek,anz:cfg.anz,fra:cfg.fra,round:1});
+$('join').onsubmit=e=>{e.preventDefault();$('joinO').textContent=join($('code').value)?'':'Das sieht nicht nach einem Code aus. Beispiel: KXBT-20-20-20'};
+$('name').oninput=e=>{cfg.name=e.target.value.trim();save('kb-cfg',cfg)};
+const copy=async(t,o)=>{try{await navigator.clipboard.writeText(t);$(o).textContent='Kopiert!'}catch{$(o).textContent='Bitte von Hand markieren und kopieren.'}};
+$('copy').onclick=()=>copy(url(),'copyO');
+$('teil').hidden=!navigator.share;$('teil').onclick=()=>navigator.share({title:'Kritzelblitz',text:'Spiel mit mir Kritzelblitz!',url:url()}).catch(()=>{});
+const me=()=>cfg.name||'Ich';
+$('copyR').onclick=()=>copy(`${me()}: ${hits()} von ${S.qs.length} richtig bei Kritzelblitz, Runde ${G.code} Nr. ${G.round}. Spiel mit: ${url()}`,'copyRO');
+$('lobX').onclick=home;$('lobGo').onclick=start;$('start').onclick=()=>{G=null;start()};
+$('again').onclick=()=>{if(G)G.round++;start()};$('stop').onclick=$('toHome').onclick=home;
+
+/* Rangliste, wo gemeinsames Speichern erlaubt ist */
+const leave=()=>{unsub?.();unsub=null;other=null;players=[]};
+let mine='';const api=(k,o)=>fetch('/api/runde?k='+k,o).then(r=>{if(!r.ok)throw r;return r.json()});
+let pid=load('kb-id',null);if(!pid){pid='p'+Math.random().toString(36).slice(2,12);save('kb-id',pid)}
+const read=d=>{try{const v=d.data();return{id:d.id,name:String(v.name||'Jemand').slice(0,20),h:+v.h||0,n:+v.n||0,res:JSON.parse(v.res),
+  pics:JSON.parse(v.pics).map(p=>p.map(l=>l.map(q=>[+q[0]||0,+q[1]||0])))}}catch{return null}};
+const board=()=>{const a=[...players.filter(p=>p.id!==pid),{id:pid,name:me(),h:hits(),n:S.qs.length}].sort((a,b)=>b.h-a.h);
+  $('list').replaceChildren(...a.map((p,i)=>{const b=document.createElement('button'),s=document.createElement('span'),n=document.createElement('b');
+    s.textContent=`${a.findIndex(x=>x.h===p.h)+1}. ${p.name}`;n.textContent=`${p.h}/${p.n}`;b.append(s,n);if(p.id===pid)b.className='me';
+    b.onclick=()=>{other=p.id===pid?null:p;S.open=null;show();$('whose').scrollIntoView({block:'start'})};return b}))};
+const finish=async()=>{
+  leave();board();$('copyRO').textContent='';const no='Die Rangliste ist gerade nicht erreichbar. Schickt euch einfach eure Ergebnisse.';$('boardO').textContent='Lädt andere Ergebnisse …';
+  const at=run,key=`${token()}-${G.round}`;let pics=S.pics,js=JSON.stringify(pics);
+  while(js.length>200000){pics=pics.map(p=>p.map(l=>l.filter((q,i)=>!(i%2)||i===l.length-1)));js=JSON.stringify(pics);if(pics.flat().every(l=>l.length<3))break}
+  const row={name:me(),h:hits(),n:S.qs.length,res:JSON.stringify(S.res),pics:js};
+  const load=async()=>{try{const a=await api(key);if(at!==run||S.phase!=='end')return;
+    players=a.map(v=>read({id:v.id===mine?pid:v.id,data:()=>v})).filter(Boolean);board()}catch{}};
+  for(let i=0;;i++)try{mine=(await api(key,{method:'POST',body:JSON.stringify({...row,pid})})).id;break}catch{if(i>1){if(at===run)$('boardO').textContent=no;return}await new Promise(r=>setTimeout(r,1500))}
+  if(at!==run||S.phase!=='end')return;
+  $('boardO').textContent='Wer fertig ist, taucht hier auf. Tipp auf einen Namen, um die Bilder zu sehen.';
+  load();const t=setInterval(()=>{if(!document.hidden)load()},4000);unsub=()=>clearInterval(t)};
+
+showCfg();
+if(!join(location.hash))show();
+navigator.serviceWorker?.register('/sw.js').catch(()=>{});
+addEventListener('hashchange',()=>{if(S.phase==='home'||S.phase==='lobby'||S.phase==='end'){leave();join(location.hash)}});
+}
+</script>
+</body></html>
