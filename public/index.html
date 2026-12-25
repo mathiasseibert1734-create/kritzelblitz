@@ -57,6 +57,7 @@ form{display:flex;gap:8px;flex-wrap:wrap}
 #link{overflow-wrap:anywhere;user-select:all;-webkit-user-select:all;font-size:15px;margin:10px 0}
 #list button{display:flex;width:100%;gap:10px;margin-top:8px;text-align:left}#list button b{margin-left:auto;white-space:nowrap}#list .me{background:var(--y)}
 #board{margin-top:20px}
+#da{list-style:none;margin:8px 0 0;padding:0}#da li{display:flex;gap:10px;padding:9px 0;border-top:2px solid #d9dfee}#da span{margin-left:auto;white-space:nowrap}#da .ok{color:var(--ok);font-weight:800}
 </style></head><body>
 
 <main id="home">
@@ -98,9 +99,10 @@ form{display:flex;gap:8px;flex-wrap:wrap}
   <h1 id="lobT"></h1>
   <p id="lobP"></p>
   <label for="name">Dein Name</label><input class="txt" id="name" maxlength="20" autocomplete="off">
+  <section class="set" style="padding-block:14px"><b id="daT">Wer ist da?</b><ul id="da"></ul><p id="daO" role="status" style="margin:10px 0 0">Verbinde …</p></section>
+  <button class="go wide" id="lobGo" style="margin-top:18px">Ich bin bereit</button>
+  <button class="wide" id="late" style="margin-top:12px" hidden></button>
   <section class="set" style="padding-block:14px"><b>Freunde einladen</b><div id="link"></div><button id="teil" class="go" style="margin-right:6px">Teilen</button><button id="copy">Link kopieren</button> <span id="copyO" role="status"></span></section>
-  <p style="margin-top:18px">Alle bekommen dieselben Wörter. Zählt gemeinsam runter und startet gleichzeitig!</p>
-  <button class="go wide" id="lobGo">Los geht’s</button>
   <button id="lobX" style="width:100%;margin-top:12px">Zurück</button>
 </main>
 
@@ -173,7 +175,7 @@ pad.onpointermove=e=>{if(!line||line.id!==e.pointerId)return;const m=e.getCoales
 pad.onpointerup=pad.onpointercancel=e=>{if(line?.id===e.pointerId)line=null};
 const ro=new ResizeObserver(fit);ro.observe(pad);
 
-const start=async()=>{
+const start=async t0=>{
   const me=++run,used=load('kb-used',[]);let words,g=G||cfg;leave();
   if(G)words=mix(WORDS,rng(G.code+G.round)).slice(0,G.anz);
   else{let pool=mix(WORDS.filter(w=>!used.includes(w[0])));
@@ -182,7 +184,9 @@ const start=async()=>{
   S={phase:'draw',words,pics:[],qs:[],qi:0,res:{},open:null,sek:g.sek,fra:g.fra};
   cur=0;line=null;show();
   $('word').textContent='';$('num').textContent=words.length+' Begriffe';$('bar').style.transform='';$('count').hidden=false;$('count').textContent='';
-  if(cfg.ton){await Promise.race([wake(),new Promise(r=>setTimeout(r,4000))]);if(me!==run)return;say('*')}
+  if(cfg.ton){await Promise.race([wake(),new Promise(r=>setTimeout(r,4000))]);if(me!==run)return}
+  if(t0){$('word').textContent='Gleich geht’s los!';await new Promise(r=>setTimeout(r,Math.max(0,t0-2100-Date.now())));if(me!==run)return;$('word').textContent=''}
+  if(cfg.ton)say('*');
   let c=3;const tick=()=>{if(me!==run)return;if(!c){$('count').hidden=true;return turn(0,me)}$('count').textContent=c--;setTimeout(tick,700)};tick()};
 const turn=(i,me)=>{
   if(i>=S.words.length)return quiz();
@@ -207,7 +211,7 @@ const show=()=>{
   if(q){$('prog').textContent=`Frage ${S.qi+1} von ${S.qs.length}`;$('pts').textContent=hits()+' richtig';$('ask').textContent=`Was war das ${t+1}. Wort?`}
   else{const h=hits(),n=S.qs.length;$('score').textContent=`${h}/${n}`;$('resTxt').textContent=h===n?'Alles erkannt. Deine Kritzeleien sind lesbar!':h>=n/2?'Mehr als die Hälfte erkannt. Tipp ein Bild an, um es groß zu sehen.':'Das war wohl moderne Kunst. Tipp ein Bild an, um es groß zu sehen.';if(h*2===n)$('resTxt').textContent='Genau die Hälfte erkannt. Tipp ein Bild an, um es groß zu sehen.'}
   const big=S.open!==null;$('grid').hidden=big;$('view').hidden=!big;
-  $('board').hidden=!e||!G;$('again').textContent=G?'Nächste Runde':'Nochmal';$('whose').textContent=other?'Bilder von '+other.name:G&&e?'Deine Bilder':'';
+  $('board').hidden=!e||!G;if(!G||!/läuft/.test($('again').textContent)||!e)$('again').textContent=G?'Zurück in die Lobby':'Nochmal';$('whose').textContent=other?'Bilder von '+other.name:G&&e?'Deine Bilder':'';
   $('grid').innerHTML=pics().map((p,i)=>`<button data-i="${i}" aria-label="Bild ${i+1} groß ansehen" class="${i===t?'hit':''} ${i in res()?res()[i]?'ok':'no':''}">${svg(p)}<b>${i+1}</b>${known(i)?`<i>${S.words[i][0]}</i>`:''}</button>`).join('');
   $('form').hidden=!q||done;$('fb').hidden=!done;
   if(done){const ok=S.res[t];$('fbT').textContent=ok?'Richtig!':'Falsch!';$('fbT').style.color=ok?'var(--ok)':'var(--red)';$('fbP').textContent=`Das ${t+1}. Wort war „${S.words[t][0]}“.`;$('still').hidden=ok||!$('ans').value.trim();$('cont').textContent=S.qi+1<S.qs.length?'Nächste Frage':'Zum Ergebnis'}
@@ -229,14 +233,40 @@ $('form').onsubmit=e=>{e.preventDefault();const s=$('ans').value;s.trim()?answer
 $('pass').onclick=()=>{$('ans').value='';answer('')};
 $('still').onclick=()=>{S.res[target()]=true;show()};
 $('cont').onclick=()=>{S.qi++;S.open=null;$('ans').value='';if(S.qi>=S.qs.length){S.phase='end';if(G)finish()}show();scrollTo(0,0)};
-const home=()=>{run++;hush();leave();G=null;S.phase='home';show();scrollTo(0,0)};
+const home=()=>{run++;hush();leave();bye();G=null;S.phase='home';show();scrollTo(0,0)};
 
 /* Mit Freunden: Die Runde steckt komplett im Link */
 const token=()=>[G.code,G.sek*10,G.anz,G.fra].join('-');
 const url=()=>BASE+'#spiel-'+token();
-const lobby=g=>{G=g;S.phase='lobby';$('lobT').textContent='Runde '+G.code;
-  $('lobP').textContent=`${G.anz} Begriffe, ${String(G.sek).replace('.',',')} s Malzeit, ${G.fra>=G.anz?'alle':G.fra} Fragen.`;
-  $('link').textContent=url();$('copyO').textContent='';$('name').value=cfg.name||'';show();scrollTo(0,0)};
+const lobby=(g,b=false)=>{if(G&&G.code!==g.code)bye();leave();run++;G=g;bereit=b;late=0;S.phase='lobby';$('lobT').textContent='Lobby '+G.code;
+  $('lobP').textContent=`${G.anz} Begriffe, ${String(G.sek).replace('.',',')} s Malzeit, ${G.fra>=G.anz?'alle':G.fra} Fragen. Alle bekommen dieselben Wörter.`;
+  $('link').textContent=url();$('copyO').textContent='';$('name').value=cfg.name||'';fehl=0;daList([]);$('daO').textContent='Verbinde …';lobBtn();show();scrollTo(0,0);poll()};
+
+/* Lobby: regelmäßig melden, dabei erfahren, wer da ist und wann es losgeht */
+let bereit=false,late=0,fehl=0,da=[],pt,pollNr=0;const gespielt=new Set();
+const melde=(o,k=token())=>fetch('/api/lobby?k='+k,{method:'POST',keepalive:true,body:JSON.stringify({pid,name:cfg.name||'',...o})}).then(r=>{if(!r.ok)throw r;return r.json()});
+const bye=()=>{clearTimeout(pt);pollNr++;if(G)melde({weg:1}).catch(()=>{})};
+const lobBtn=()=>{const n=da.filter(p=>p.s==='bereit').length;
+  $('lobGo').textContent=!bereit?'Ich bin bereit':fehl>2?'Ohne Lobby starten':n>1?`Für alle starten (${n} bereit)`:'Allein starten';
+  $('late').hidden=!late;$('late').textContent=`Runde ${late} läuft: jetzt einsteigen`};
+const daList=(a,id)=>{da=a;$('daT').textContent=a.length?`In der Lobby: ${a.length}`:'Wer ist da?';
+  $('da').replaceChildren(...a.map(p=>{const l=document.createElement('li'),n=document.createElement('b'),s=document.createElement('span');
+    n.textContent=p.name+(p.id===id?' (du)':'');s.textContent={bereit:'bereit',spielt:'spielt gerade',fertig:'sieht Ergebnisse'}[p.s]||'noch nicht bereit';if(p.s==='bereit')s.className='ok';l.append(n,s);return l}))};
+const poll=async(o={})=>{
+  clearTimeout(pt);const nr=++pollNr;if(!G)return;const inLob=()=>S.phase==='lobby';
+  if(!document.hidden||o.start)try{
+    const t=Date.now(),d=await melde({s:inLob()?bereit?'bereit':'neu':S.phase==='end'?'fertig':'spielt',...o});if(nr!==pollNr||!G)return;
+    const versatz=(t+Date.now())/2-d.jetzt,st=d.start,los=st?st.at+versatz:0;fehl=0;
+    if(inLob()){
+      daList(d.da,d.id);$('daO').textContent=!bereit?'Tipp auf „Ich bin bereit“, sobald du mitspielen willst.':d.da.length<2?'Noch niemand da. Schick deinen Freunden den Link.':d.da.every(p=>p.s==='bereit')?'Alle bereit! Einer drückt auf Start.':'Warte, bis alle bereit sind, oder starte schon.';
+      if(st&&st.runde>=G.round){
+        if(bereit&&los>Date.now()-3000){G.round=st.runde;gespielt.add(G.code+G.round);start(los);poll();return}
+        G.round=st.runde+1}
+      late=st&&!gespielt.has(G.code+st.runde)&&los>Date.now()-6e5?st.runde:0;lobBtn()
+    }else if(S.phase==='end'&&st&&st.runde>G.round)$('again').textContent=`Runde ${st.runde} läuft: mitspielen`;
+  }catch(e){if(nr!==pollNr)return;fehl++;if(inLob()&&(fehl>2||e?.status===409)){$('daO').textContent=e?.status===409?'Die Lobby ist voll (20 Leute).':'Die Lobby ist gerade nicht erreichbar. Ihr könnt trotzdem spielen: Zählt gemeinsam runter und startet gleichzeitig.';lobBtn()}}
+  pt=setTimeout(poll,inLob()?1500:5000)};
+addEventListener('visibilitychange',()=>{if(!document.hidden&&G)poll()});
 const join=s=>{const m=/([A-Z]{4})-(\d{1,3})-(\d{1,2})-(\d{1,2})/i.exec(s||'');if(!m)return false;
   const lim=(v,a,b)=>Math.min(b,Math.max(a,+v)),anz=lim(m[3],3,40);
   lobby({code:m[1].toUpperCase(),sek:lim(m[2],10,150)/10,anz,fra:lim(m[4],1,anz),round:1});return true};
@@ -248,8 +278,10 @@ $('copy').onclick=()=>copy(url(),'copyO');
 $('teil').hidden=!navigator.share;$('teil').onclick=()=>navigator.share({title:'Kritzelblitz',text:'Spiel mit mir Kritzelblitz!',url:url()}).catch(()=>{});
 const me=()=>cfg.name||'Ich';
 $('copyR').onclick=()=>copy(`${me()}: ${hits()} von ${S.qs.length} richtig bei Kritzelblitz, Runde ${G.code} Nr. ${G.round}. Spiel mit: ${url()}`,'copyRO');
-$('lobX').onclick=home;$('lobGo').onclick=start;$('start').onclick=()=>{G=null;start()};
-$('again').onclick=()=>{if(G)G.round++;start()};$('stop').onclick=$('toHome').onclick=home;
+$('lobX').onclick=home;$('lobGo').onclick=()=>{wake();if(!bereit){if(!cfg.name){$('daO').textContent='Gib zuerst deinen Namen ein.';$('name').focus();return}bereit=true;lobBtn();poll()}
+  else if(fehl>2){gespielt.add(G.code+G.round);start()}else{$('daO').textContent='Starte …';poll({start:G.round})}};
+$('late').onclick=()=>{G.round=late;gespielt.add(G.code+G.round);start();poll()};$('start').onclick=()=>{G=null;start()};
+$('again').onclick=()=>{if(!G)return start();wake();lobby({...G,round:G.round+1},true)};$('stop').onclick=$('toHome').onclick=home;
 
 /* Rangliste, wo gemeinsames Speichern erlaubt ist */
 const leave=()=>{unsub?.();unsub=null;other=null;players=[]};
@@ -276,7 +308,7 @@ const finish=async()=>{
 showCfg();
 if(!join(location.hash))show();
 navigator.serviceWorker?.register('/sw.js').catch(()=>{});
-addEventListener('hashchange',()=>{if(S.phase==='home'||S.phase==='lobby'||S.phase==='end'){leave();join(location.hash)}});
+addEventListener('hashchange',()=>{if(S.phase==='home'||S.phase==='lobby'||S.phase==='end')join(location.hash)});
 }
 </script>
 </body></html>
