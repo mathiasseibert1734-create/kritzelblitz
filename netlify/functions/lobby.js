@@ -7,7 +7,7 @@ const WEG = 15000, VORLAUF = 6000, MAX = 20;
 export default async req => {
   if (req.method !== 'POST') return json({ fehler: 'Nicht erlaubt' }, 405);
   const k = new URL(req.url).searchParams.get('k') || '';
-  if (!/^[A-Z]{4}-\d{1,3}-\d{1,2}-\d{1,2}$/.test(k)) return json({ fehler: 'Ungültige Lobby' }, 400);
+  if (!/^[A-Z]{4}-\d{1,3}-\d{1,2}-\d{1,2}-[1-4]$/.test(k)) return json({ fehler: 'Ungültige Lobby' }, 400);
   const text = await req.text();
   if (text.length > 500) return json({ fehler: 'Zu groß' }, 413);
   let b; try { b = JSON.parse(text); } catch { return json({ fehler: 'Kein JSON' }, 400); }

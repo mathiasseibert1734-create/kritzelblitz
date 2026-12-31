@@ -6,7 +6,7 @@ const num = (v, max) => Math.min(max, Math.max(0, Number(v) || 0));
 
 export default async req => {
   const k = new URL(req.url).searchParams.get('k') || '';
-  if (!/^[A-Z]{4}-\d{1,3}-\d{1,2}-\d{1,2}-\d{1,3}$/.test(k)) return json({ fehler: 'Ungültige Runde' }, 400);
+  if (!/^[A-Z]{4}-\d{1,3}-\d{1,2}-\d{1,2}-[1-4]-\d{1,3}$/.test(k)) return json({ fehler: 'Ungültige Runde' }, 400);
   const store = getStore({ name: 'runden', consistency: 'strong' });
   const keys = (await store.list({ prefix: k + '/' })).blobs.map(b => b.key).slice(0, 50);
 
